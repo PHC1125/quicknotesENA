@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENA Report — Astrosociology Session 2 | 認識論網絡分析報告</title>
+    <link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Didact Gothic', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #0A1628 0%, #1a3259 50%, #2c4a7c 100%);
+            background-attachment: fixed;
+            color: rgba(255,255,255,0.9);
+            line-height: 1.625;
+            font-size: 15px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        /* Language Toggle */
+        .lang-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 100;
+            display: flex;
+            gap: 0.5rem;
+        }
+        .lang-btn {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: rgba(255,255,255,0.6);
+            padding: 0.4rem 1rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-family: inherit;
+            transition: all 0.3s;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .lang-btn:hover { background: rgba(255,255,255,0.12); color: white; }
+        .lang-btn.active {
+            background: rgba(6,182,212,0.2);
+            color: #06B6D4;
+            border-color: rgba(6,182,212,0.4);
+        }
+
+        .zh { display: none; }
+        body.show-zh .zh { display: block; }
+        body.show-zh .en { display: none; }
+        body.show-en .en { display: block; }
+        body.show-en .zh { display: none; }
+        body.show-both .zh, body.show-both .en { display: block; }
+
+        /* Inline bilingual for table cells etc */
+        body.show-zh .en-inline { display: none; }
+        body.show-en .zh-inline { display: none; }
+        body.show-both .en-inline, body.show-both .zh-inline { display: inline; }
+
+        /* Hero Header */
+        .hero {
+            text-align: center;
+            padding: 3rem 0 2rem;
+            border-bottom: 2px solid rgba(6,182,212,0.3);
+            margin-bottom: 2.5rem;
+        }
+        .hero h1 {
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            margin-bottom: 0.5rem;
+        }
+        .hero .subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 1.5rem;
+        }
+        .meta-grid {
+            display: inline-grid;
+            grid-template-columns: auto auto;
+            gap: 0.3rem 1.5rem;
+            text-align: left;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.55);
+            background: rgba(255,255,255,0.04);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .meta-grid .label { color: rgba(255,255,255,0.35); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.08em; }
+
+        /* TOC */
+        .toc {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2.5rem;
+        }
+        .toc h2 { font-size: 1.1rem; margin-bottom: 0.75rem; color: #06B6D4; }
+        .toc ul { list-style: none; padding: 0; }
+        .toc li { padding: 0.25rem 0; }
+        .toc a {
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            transition: color 0.3s;
+            font-size: 0.9rem;
+        }
+        .toc a:hover { color: #2DD4BF; }
+
+        /* Sections */
+        .section {
+            margin-bottom: 3rem;
+        }
+        .section-title {
+            font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid rgba(6,182,212,0.25);
+        }
+        .section-title .accent { color: #06B6D4; }
+
+        /* Steps */
+        .step {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+        .step h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: #2DD4BF;
+        }
+        .step ul { padding-left: 1.25rem; }
+        .step li {
+            margin-bottom: 0.4rem;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.92rem;
+        }
+        .step li::marker { color: #06B6D4; }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            background: rgba(6,182,212,0.15);
+            color: #06B6D4;
+            padding: 0.15rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-right: 0.4rem;
+            vertical-align: middle;
+        }
+
+        /* Tables */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 600px;
+        }
+        thead th {
+            background: rgba(6,182,212,0.12);
+            color: #06B6D4;
+            padding: 0.65rem 0.75rem;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.78rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            white-space: nowrap;
+        }
+        tbody td {
+            padding: 0.55rem 0.75rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.8);
+        }
+        tbody tr:hover { background: rgba(255,255,255,0.03); }
+        .table-caption {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.4);
+            text-align: center;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        /* Findings */
+        .finding {
+            background: rgba(17,28,53,0.7);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-left: 3px solid #06B6D4;
+            border-radius: 0 16px 16px 0;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+        .finding h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 0.6rem;
+            color: #2DD4BF;
+        }
+        .finding p, .finding li {
+            font-size: 0.92rem;
+            color: rgba(255,255,255,0.78);
+            margin-bottom: 0.4rem;
+        }
+        .finding ul { padding-left: 1.25rem; }
+        .finding li::marker { color: #06B6D4; }
+
+        /* Implications */
+        .implications {
+            background: linear-gradient(135deg, rgba(6,182,212,0.08), rgba(45,212,191,0.06));
+            border: 1px solid rgba(6,182,212,0.2);
+            border-radius: 16px;
+            padding: 1.75rem;
+        }
+        .implications h2 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #06B6D4;
+        }
+        .implications ol {
+            padding-left: 1.25rem;
+            counter-reset: imp;
+            list-style: none;
+        }
+        .implications li {
+            margin-bottom: 0.65rem;
+            font-size: 0.92rem;
+            color: rgba(255,255,255,0.8);
+            counter-increment: imp;
+            position: relative;
+            padding-left: 2rem;
+        }
+        .implications li::before {
+            content: counter(imp);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1.5rem;
+            height: 1.5rem;
+            background: rgba(6,182,212,0.15);
+            color: #06B6D4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* Code inline */
+        code {
+            background: #1e293b;
+            color: #2DD4BF;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.3);
+            font-size: 0.78rem;
+        }
+
+        /* Cluster table special */
+        .cluster-table td:first-child {
+            font-weight: 700;
+            color: #06B6D4;
+        }
+        .cluster-table td:nth-child(3) {
+            text-align: left;
+            font-size: 0.82rem;
+        }
+
+        @media (max-width: 640px) {
+            .container { padding: 1rem 1rem 3rem; }
+            .step, .finding { padding: 1.1rem; }
+            .meta-grid { padding: 0.75rem 1rem; font-size: 0.82rem; gap: 0.2rem 1rem; }
+            .lang-toggle { top: 0.5rem; right: 0.5rem; }
+            .lang-btn { padding: 0.3rem 0.7rem; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body class="show-both">
+
+<div class="lang-toggle">
+    <button class="lang-btn" onclick="setLang('both')" id="btn-both">雙語</button>
+    <button class="lang-btn" onclick="setLang('zh')" id="btn-zh">中文</button>
+    <button class="lang-btn" onclick="setLang('en')" id="btn-en">EN</button>
+</div>
+
+<div class="container">
+
+    <!-- HERO -->
+    <header class="hero">
+        <div class="en">
+            <h1>Epistemic Network Analysis Report</h1>
+            <p class="subtitle">Astrosociology Session 2: Asteroid Crisis Press Conference</p>
+        </div>
+        <div class="zh">
+            <h1>認識論網絡分析報告</h1>
+            <p class="subtitle">太空社會學 第二節：小行星危機新聞發布會</p>
+        </div>
+        <div class="meta-grid">
+            <span class="label en">Methodology</span><span class="label zh">方法</span>
+            <span>Epistemic Network Analysis (ENA)</span>
+            <span class="label en">Context</span><span class="label zh">背景</span>
+            <span class="en">Experimental Learning Design — Astrosociology, Session 2</span>
+            <span class="zh">實驗學習設計 — 太空社會學，第二節</span>
+            <span class="label en">Participants</span><span class="label zh">參與者</span>
+            <span class="en">5 student groups (Groups 1–5)</span>
+            <span class="zh">5 組學生（第 1–5 組）</span>
+        </div>
+    </header>
+
+    <!-- TOC -->
+    <nav class="toc">
+        <h2 class="en">Contents</h2>
+        <h2 class="zh">目錄</h2>
+        <ul>
+            <li>
+                <a href="#section1">
+                    <span class="en"><strong>Section 1:</strong> ENA Methodology Steps Guide — Steps 1–6</span>
+                    <span class="zh"><strong>第一部分：</strong>ENA 方法步驟指南 — 步驟 1–6</span>
+                </a>
+            </li>
+            <li>
+                <a href="#section2">
+                    <span class="en"><strong>Section 2:</strong> Findings Report — Overview, Key Findings, Implications</span>
+                    <span class="zh"><strong>第二部分：</strong>研究發現報告 — 概述、主要發現、啟示</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- SECTION 1 -->
+    <section class="section" id="section1">
+        <h2 class="section-title">
+            <span class="accent en">Section 1:</span><span class="en"> ENA Methodology Steps Guide</span>
+            <span class="accent zh">第一部分：</span><span class="zh">ENA 方法步驟指南</span>
+        </h2>
+        <p class="en" style="margin-bottom:1.25rem;color:rgba(255,255,255,0.65);font-size:0.92rem;">This section presents the step-by-step methodology used to conduct the Epistemic Network Analysis of group discussion transcripts from the Astrosociology Session 2 activity.</p>
+        <p class="zh" style="margin-bottom:1.25rem;color:rgba(255,255,255,0.65);font-size:0.92rem;">本部分介紹用於太空社會學第二節活動小組討論記錄進行認識論網絡分析的逐步方法。</p>
+
+        <!-- Step 1 -->
+        <div class="step">
+            <h3>
+                <span class="badge">Step 1</span>
+                <span class="en">Data Collection and Translation</span>
+                <span class="zh">數據收集與翻譯</span>
+            </h3>
+            <ul>
+                <li class="en">5 group discussion transcripts were collected during an experimental learning design on astrosociology (Session 2: Asteroid Crisis Press Conference scenario).</li>
+                <li class="zh">在太空社會學實驗學習設計活動中收集了 5 組小組討論記錄（第二節：小行星危機新聞發布會情境）。</li>
+                <li class="en">Transcripts were originally in Chinese (Mandarin), collected via audio recording and automatic speech recognition (ASR).</li>
+                <li class="zh">記錄原文為中文（普通話），透過錄音及自動語音識別（ASR）收集。</li>
+                <li class="en">The Chinese text was processed and interpreted in context, with key terms and phrases translated to English for coding purposes.</li>
+                <li class="zh">中文文本經過語境處理和詮釋，關鍵術語和短語翻譯為英文以供編碼使用。</li>
+                <li class="en"><em>Note:</em> ASR transcripts contain recognition errors typical of classroom audio environments.</li>
+                <li class="zh"><em>注意：</em>ASR 記錄包含課堂音頻環境中常見的識別錯誤。</li>
+            </ul>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step">
+            <h3>
+                <span class="badge">Step 2</span>
+                <span class="en">Stanza Segmentation</span>
+                <span class="zh">段落分割</span>
+            </h3>
+            <ul>
+                <li class="en">Each transcript was segmented into stanzas (meaningful conversation units).</li>
+                <li class="zh">每份記錄被分割為段落（有意義的對話單元）。</li>
+                <li class="en">A sliding window approach of 3 utterances was used.</li>
+                <li class="zh">使用 3 個語句的滑動窗口方法。</li>
+                <li class="en">Additional break points were inserted at temporal gaps &gt;60 seconds (indicating topic shifts).</li>
+                <li class="zh">在時間間隔超過 60 秒處（表示話題轉移）插入額外斷點。</li>
+            </ul>
+
+            <!-- Segmentation Results Table -->
+            <h4 style="margin-top:1rem;margin-bottom:0.5rem;font-size:0.95rem;color:rgba(255,255,255,0.7);">
+                <span class="en">Segmentation Results</span>
+                <span class="zh">分割結果</span>
+            </h4>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th><span class="en">Group</span><span class="zh">組別</span></th>
+                            <th><span class="en">Stanzas</span><span class="zh">段落數</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Group 1 / 第 1 組</td><td>19</td></tr>
+                        <tr><td>Group 2 / 第 2 組</td><td>18</td></tr>
+                        <tr><td>Group 3 / 第 3 組</td><td>23</td></tr>
+                        <tr><td>Group 4 / 第 4 組</td><td>17</td></tr>
+                        <tr><td>Group 5 / 第 5 組</td><td>19</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step">
+            <h3>
+                <span class="badge">Step 3</span>
+                <span class="en">Epistemic Code Development</span>
+                <span class="zh">認識論代碼開發</span>
+            </h3>
+            <p class="en" style="margin-bottom:0.6rem;font-size:0.9rem;color:rgba(255,255,255,0.65);">Based on the Session 2 learning objectives (scientific literacy, media literacy, critical thinking, social responsibility, teamwork), six epistemic codes were defined:</p>
+            <p class="zh" style="margin-bottom:0.6rem;font-size:0.9rem;color:rgba(255,255,255,0.65);">基於第二節的學習目標（科學素養、媒體素養、批判性思維、社會責任、團隊合作），定義了六個認識論代碼：</p>
+            <ol style="padding-left:1.25rem;">
+                <li class="en"><strong>Scientific Knowledge (SK)</strong> — References to virus data, probability, transmission, medical facts, laboratory evidence.</li>
+                <li class="zh"><strong>科學知識 (SK)</strong> — 涉及病毒數據、概率、傳播、醫學事實、實驗室證據。</li>
+                <li class="en"><strong>Media/Communication Literacy (ML)</strong> — Discussion of broadcasting, audience, live-streaming, public communication strategies.</li>
+                <li class="zh"><strong>媒體/傳播素養 (ML)</strong> — 討論廣播、觀眾、直播、公共傳播策略。</li>
+                <li class="en"><strong>Critical Thinking (CT)</strong> — Questioning, evaluating severity, analyzing implications, assessing evidence quality.</li>
+                <li class="zh"><strong>批判性思維 (CT)</strong> — 質疑、評估嚴重性、分析影響、評估證據質量。</li>
+                <li class="en"><strong>Social Responsibility (SR)</strong> — Concern for public welfare, ethical communication, preventing panic, protecting citizens.</li>
+                <li class="zh"><strong>社會責任 (SR)</strong> — 關注公共福利、道德傳播、防止恐慌、保護市民。</li>
+                <li class="en"><strong>Collaboration &amp; Teamwork (CW)</strong> — Group coordination, sharing ideas, building on others' contributions, task management.</li>
+                <li class="zh"><strong>協作與團隊合作 (CW)</strong> — 小組協調、分享想法、建基於他人貢獻、任務管理。</li>
+                <li class="en"><strong>Emotional Expression (EE)</strong> — Affective responses including fear, humor, excitement related to the scenario.</li>
+                <li class="zh"><strong>情感表達 (EE)</strong> — 與情境相關的情感反應，包括恐懼、幽默、興奮。</li>
+            </ol>
+            <p style="margin-top:0.6rem;font-size:0.85rem;color:rgba(255,255,255,0.5);">
+                <span class="en">An additional <strong>Off-Task (OT)</strong> category captured non-task-related conversation.</span>
+                <span class="zh">另設 <strong>離題 (OT)</strong> 類別以記錄與任務無關的對話。</span>
+            </p>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="step">
+            <h3>
+                <span class="badge">Step 4</span>
+                <span class="en">Coding and Matrix Construction</span>
+                <span class="zh">編碼與矩陣構建</span>
+            </h3>
+            <ul>
+                <li class="en">Each stanza was coded for the presence/absence of each epistemic code using keyword-based classification applied to the Chinese text.</li>
+                <li class="zh">使用基於關鍵詞的分類方法對中文文本的每個段落進行各認識論代碼的存在/缺失編碼。</li>
+                <li class="en">Keywords were carefully selected based on domain knowledge (e.g., 病毒=virus, 傳染=transmission, 直播=livestream, 責任=responsibility, 討論=discussion).</li>
+                <li class="zh">關鍵詞根據領域知識精心選取（例如：病毒、傳染、直播、責任、討論）。</li>
+                <li class="en">Co-occurrence within stanzas was used to build adjacency matrices (6×6 symmetric matrices).</li>
+                <li class="zh">利用段落內的共現關係構建鄰接矩陣（6×6 對稱矩陣）。</li>
+                <li class="en">When two codes appear in the same stanza, the connection weight between them is incremented by 1.</li>
+                <li class="zh">當兩個代碼出現在同一段落中，它們之間的連接權重增加 1。</li>
+            </ul>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="step">
+            <h3>
+                <span class="badge">Step 5</span>
+                <span class="en">ENA Network Visualization</span>
+                <span class="zh">ENA 網絡可視化</span>
+            </h3>
+            <ul>
+                <li class="en">Individual ENA network graphs were generated for each of the 5 groups.</li>
+                <li class="zh">為 5 個小組分別生成了 ENA 網絡圖。</li>
+                <li class="en">Nodes represent epistemic codes, positioned in a circular layout.</li>
+                <li class="zh">節點代表認識論代碼，以環形佈局排列。</li>
+                <li class="en">Edge thickness and opacity represent connection strength (co-occurrence frequency).</li>
+                <li class="zh">邊的粗細和透明度代表連接強度（共現頻率）。</li>
+                <li class="en">Node labels show the code name. Edge weight labels show raw co-occurrence counts.</li>
+                <li class="zh">節點標籤顯示代碼名稱。邊的權重標籤顯示原始共現次數。</li>
+            </ul>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="step">
+            <h3>
+                <span class="badge">Step 6</span>
+                <span class="en">Comparison Visualization</span>
+                <span class="zh">比較可視化</span>
+            </h3>
+            <ul>
+                <li class="en">A multi-panel comparison figure was created showing all 5 group networks side by side with a bar chart comparing connection strengths.</li>
+                <li class="zh">製作了多面板比較圖，並列展示所有 5 組網絡及比較連接強度的柱狀圖。</li>
+                <li class="en">A centroid comparison plot was created using PCA (Principal Component Analysis) to project each group's connection pattern into a 2D space, showing how groups differ in their epistemic network structure.</li>
+                <li class="zh">使用 PCA（主成分分析）創建了質心比較圖，將各組的連接模式投射到二維空間，展示各組在認識論網絡結構上的差異。</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section class="section" id="section2">
+        <h2 class="section-title">
+            <span class="accent en">Section 2:</span><span class="en"> Findings Report</span>
+            <span class="accent zh">第二部分：</span><span class="zh">研究發現報告</span>
+        </h2>
+
+        <!-- Overview -->
+        <div style="margin-bottom:1.5rem;">
+            <h3 style="font-size:1.15rem;margin-bottom:0.5rem;color:#2DD4BF;">
+                <span class="en">Overview</span><span class="zh">概述</span>
+            </h3>
+            <p class="en" style="color:rgba(255,255,255,0.7);font-size:0.92rem;">This analysis examined 5 student groups engaged in the Astrosociology Session 2 experimental learning activity, where students role-played as responsible virus researchers preparing a 2-minute livestream address to the public about an emerging crisis.</p>
+            <p class="zh" style="color:rgba(255,255,255,0.7);font-size:0.92rem;">本分析研究了參與太空社會學第二節實驗學習活動的 5 組學生，學生在活動中扮演負責任的病毒研究人員，準備向公眾進行 2 分鐘的直播演講，報告一場新興危機。</p>
+        </div>
+
+        <!-- Summary Statistics Table -->
+        <h3 style="font-size:1.1rem;margin-bottom:0.75rem;color:#2DD4BF;">
+            <span class="en">Summary Statistics</span><span class="zh">摘要統計</span>
+        </h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th><span class="en">Group</span><span class="zh">組別</span></th>
+                        <th><span class="en">Stanzas</span><span class="zh">段落</span></th>
+                        <th>SK</th>
+                        <th>ML</th>
+                        <th>CT</th>
+                        <th>SR</th>
+                        <th>CW</th>
+                        <th>EE</th>
+                        <th>Off-Task</th>
+                        <th><span class="en">Total Conn.</span><span class="zh">總連接</span></th>
+                        <th><span class="en">Density</span><span class="zh">密度</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>G1 (D1)</td><td>19</td><td>52.6%</td><td>31.6%</td><td>63.2%</td><td>21.1%</td><td>100%</td><td>26.3%</td><td>47.4%</td><td>71</td><td>4.73</td></tr>
+                    <tr><td>G2 (D2)</td><td>18</td><td>61.1%</td><td>33.3%</td><td>44.4%</td><td>38.9%</td><td>77.8%</td><td>11.1%</td><td>66.7%</td><td>67</td><td>4.47</td></tr>
+                    <tr><td>G3 (D4)</td><td>23</td><td>39.1%</td><td>30.4%</td><td>65.2%</td><td>21.7%</td><td>82.6%</td><td>26.1%</td><td>43.5%</td><td>74</td><td>4.93</td></tr>
+                    <tr><td>G4 (D5)</td><td>17</td><td>29.4%</td><td>29.4%</td><td>23.5%</td><td>11.8%</td><td>58.8%</td><td>5.9%</td><td>70.6%</td><td>22</td><td>1.47</td></tr>
+                    <tr><td>G5 (D6)</td><td>19</td><td>15.8%</td><td>15.8%</td><td>15.8%</td><td>10.5%</td><td>57.9%</td><td>26.3%</td><td>73.7%</td><td>17</td><td>1.13</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="table-caption">
+            <span class="en">Table 1: Code percentages indicate the proportion of stanzas containing each epistemic code. Connection Density = Total Connections / 15 (number of possible code pairs).</span>
+            <span class="zh">表 1：代碼百分比表示包含各認識論代碼的段落比例。連接密度 = 總連接數 / 15（可能的代碼配對數）。</span>
+        </p>
+
+        <!-- Key Findings -->
+        <h3 style="font-size:1.3rem;margin:2rem 0 1rem;font-weight:700;">
+            <span class="en">Key Findings</span><span class="zh">主要發現</span>
+        </h3>
+
+        <!-- Finding 1 -->
+        <div class="finding">
+            <h3>
+                <span class="badge">1</span>
+                <span class="en">Clear Engagement Gradient Across Groups</span>
+                <span class="zh">各組參與度呈現明顯梯度</span>
+            </h3>
+            <p class="en">Groups 1, 2, and 3 showed significantly denser epistemic networks (connection density 4.47–4.93) compared to Groups 4 and 5 (1.13–1.47). This indicates the first three groups had more integrated, multi-dimensional discussions, while Groups 4 and 5 were predominantly off-task (70.6% and 73.7% respectively).</p>
+            <p class="zh">第 1、2、3 組顯示出顯著更密集的認識論網絡（連接密度 4.47–4.93），相比第 4 和第 5 組（1.13–1.47）。這表明前三組進行了更為整合、多維度的討論，而第 4 和第 5 組主要處於離題狀態（分別為 70.6% 和 73.7%）。</p>
+        </div>
+
+        <!-- Finding 2 -->
+        <div class="finding">
+            <h3>
+                <span class="badge">2</span>
+                <span class="en">Dominant Connection Patterns</span>
+                <span class="zh">主導連接模式</span>
+            </h3>
+            <ul>
+                <li class="en">Groups 1 and 3 showed the strongest Critical Thinking–Collaboration connections (CT-CW: 12 and 13 respectively), suggesting these groups actively debated and co-constructed analytical approaches together.</li>
+                <li class="zh">第 1 和第 3 組展現了最強的批判性思維–協作連接（CT-CW：分別為 12 和 13），表明這些組積極辯論並共同構建分析方法。</li>
+                <li class="en">Group 2 showed the strongest Scientific Knowledge–Social Responsibility connection (SK-SR: 7), indicating this group uniquely integrated factual virus data with ethical considerations about public welfare. Their top connection was SK-CW (10), showing collaboration was grounded in scientific content.</li>
+                <li class="zh">第 2 組展現了最強的科學知識–社會責任連接（SK-SR: 7），表明該組獨特地將病毒事實數據與公共福利的倫理考量整合在一起。其最強連接為 SK-CW（10），顯示協作以科學內容為基礎。</li>
+                <li class="en">Groups 4 and 5 had uniformly weak connections across all code pairs, with no connection exceeding 4.</li>
+                <li class="zh">第 4 和第 5 組在所有代碼配對中的連接均較弱，無任何連接超過 4。</li>
+            </ul>
+        </div>
+
+        <!-- Finding 3 -->
+        <div class="finding">
+            <h3>
+                <span class="badge">3</span>
+                <span class="en">Scientific Engagement Varies Widely</span>
+                <span class="zh">科學參與度差異顯著</span>
+            </h3>
+            <p class="en">Scientific Knowledge appeared in 52.6% and 61.1% of stanzas for Groups 1 and 2 respectively, but only 15.8% for Group 5. This suggests some groups meaningfully engaged with the virus scenario content while others did not internalize the scientific material.</p>
+            <p class="zh">科學知識分別出現在第 1 組 52.6% 和第 2 組 61.1% 的段落中，但第 5 組僅為 15.8%。這表明部分小組有意義地參與了病毒情境內容，而其他小組未能內化科學材料。</p>
+        </div>
+
+        <!-- Finding 4 -->
+        <div class="finding">
+            <h3>
+                <span class="badge">4</span>
+                <span class="en">Social Responsibility as a Differentiator</span>
+                <span class="zh">社會責任作為區分因素</span>
+            </h3>
+            <p class="en">Group 2 stood out with 38.9% Social Responsibility engagement, nearly double Groups 1 and 3 (21.1% and 21.7%). Group 2 explicitly discussed strategies for public reassurance, balancing truth-telling with emotion management — core objectives of the session design.</p>
+            <p class="zh">第 2 組以 38.9% 的社會責任參與度脫穎而出，幾乎是第 1 和第 3 組（21.1% 和 21.7%）的兩倍。第 2 組明確討論了安撫公眾的策略，在說實話與情緒管理之間取得平衡——這正是課程設計的核心目標。</p>
+        </div>
+
+        <!-- Finding 5 -->
+        <div class="finding">
+            <h3>
+                <span class="badge">5</span>
+                <span class="en">Centroid Analysis Reveals Three Clusters</span>
+                <span class="zh">質心分析揭示三個集群</span>
+            </h3>
+            <p class="en" style="margin-bottom:0.75rem;">The PCA-based centroid comparison revealed three distinct clusters in the epistemic network space:</p>
+            <p class="zh" style="margin-bottom:0.75rem;">基於 PCA 的質心比較在認識論網絡空間中揭示了三個不同的集群：</p>
+
+            <div class="table-wrap">
+                <table class="cluster-table">
+                    <thead>
+                        <tr>
+                            <th><span class="en">Cluster</span><span class="zh">集群</span></th>
+                            <th><span class="en">Groups</span><span class="zh">組別</span></th>
+                            <th><span class="en">Characterization</span><span class="zh">特徵描述</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>A</td>
+                            <td>G1 &amp; G3</td>
+                            <td>
+                                <span class="en">High on Dim 1. Strong CT-CW and SK-CT connections — analytically collaborative groups.</span>
+                                <span class="zh">Dim 1 高值。CT-CW 和 SK-CT 連接強——分析型協作組。</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>B</td>
+                            <td>G2</td>
+                            <td>
+                                <span class="en">High on Dim 1, low on Dim 2. Distinguished by stronger SR connections — the ethically-oriented group.</span>
+                                <span class="zh">Dim 1 高值，Dim 2 低值。以較強 SR 連接為特徵——倫理導向組。</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>C</td>
+                            <td>G4 &amp; G5</td>
+                            <td>
+                                <span class="en">Low on Dim 1, far from others — disengaged groups with minimal epistemic integration.</span>
+                                <span class="zh">Dim 1 低值，遠離其他組——參與度低、認識論整合最少的組。</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="table-caption">
+                <span class="en">Table 2: Cluster characterization from PCA centroid analysis.</span>
+                <span class="zh">表 2：PCA 質心分析的集群特徵。</span>
+            </p>
+            <p style="margin-top:0.75rem;font-size:0.9rem;color:rgba(255,255,255,0.65);">
+                <span class="en">Dimension 1 explained 79.6% of variance, primarily driven by SK-CT, SK-CW, and CT-CW connections.</span>
+                <span class="zh">維度 1 解釋了 79.6% 的變異，主要由 SK-CT、SK-CW 和 CT-CW 連接驅動。</span>
+            </p>
+        </div>
+
+        <!-- Finding 6 -->
+        <div class="finding">
+            <h3>
+                <span class="badge">6</span>
+                <span class="en">Emotional Expression Patterns</span>
+                <span class="zh">情感表達模式</span>
+            </h3>
+            <p class="en">Groups 1, 3, and 5 showed similar emotional expression rates (26.1–26.3%), but the nature differed: in Groups 1 and 3, emotional expression co-occurred with task-related codes (fear about the virus scenario), while in Group 5 it was more associated with off-task social bonding.</p>
+            <p class="zh">第 1、3、5 組顯示出相似的情感表達比率（26.1–26.3%），但性質不同：在第 1 和第 3 組中，情感表達與任務相關代碼共現（對病毒情境的恐懼），而在第 5 組中，情感表達更多與離題的社交互動相關。</p>
+        </div>
+
+        <!-- Implications -->
+        <div class="implications" style="margin-top:2rem;">
+            <h2>
+                <span class="en">Implications for the Learning Design</span>
+                <span class="zh">對學習設計的啟示</span>
+            </h2>
+            <ol>
+                <li class="en">The session design successfully engaged 3 out of 5 groups in multi-dimensional epistemic discourse combining scientific knowledge, media literacy, critical thinking, and social responsibility.</li>
+                <li class="zh">課程設計成功地讓 5 組中的 3 組參與了結合科學知識、媒體素養、批判性思維和社會責任的多維度認識論討論。</li>
+                <li class="en">Group 2's unique profile (high SR) suggests some groups naturally gravitated toward the communication ethics objectives of the session.</li>
+                <li class="zh">第 2 組的獨特特徵（高 SR）表明部分小組自然地傾向於課程的傳播倫理目標。</li>
+                <li class="en">Groups 4 and 5 may need additional scaffolding, structured prompts, or facilitator intervention to stay on task and engage with the scenario.</li>
+                <li class="zh">第 4 和第 5 組可能需要額外的支架式輔助、結構化提示或引導者介入，以保持專注並參與情境活動。</li>
+                <li class="en">The strong CT-CW connections in the top-performing groups indicate the collaborative discussion format effectively supported critical analysis.</li>
+                <li class="zh">表現最佳的小組中強勁的 CT-CW 連接表明，協作討論形式有效地支持了批判性分析。</li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Epistemic Network Analysis Report — Astrosociology Session 2</p>
+        <p>認識論網絡分析報告 — 太空社會學 第二節</p>
+        <p style="margin-top:0.5rem;">Network visualizations are provided as separate files.<br>網絡可視化圖表以獨立文件形式提供。</p>
+    </footer>
+
+</div>
+
+<script>
+    function setLang(lang) {
+        document.body.className = 'show-' + lang;
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('btn-' + lang).classList.add('active');
+    }
+    // Default: both
+    setLang('both');
+</script>
+
+</body>
+</html>
